@@ -12,6 +12,7 @@ import {
 import {
   enqueueOfflineOp,
   flushOfflineSyncQueue,
+  getOfflineQueueCount,
 } from '../utils/offlineSyncQueue';
 import {
   hashPin,
@@ -47,6 +48,7 @@ export const supabase: SupabaseClient | null = isSupabaseConfigured
 export const PRESENCE_STALE_MS = 55_000;
 
 const lastRowSerialized = new Map<string, string>();
+let lastSupabaseSyncError: string | null = null;
 
 export function formatRelativeLastSeen(timestampMs?: number): string {
   if (!timestampMs || !Number.isFinite(timestampMs)) return '';
@@ -312,11 +314,12 @@ export async function saveStoreToSupabase(
   }
 
   if (typeof navigator !== 'undefined' && !navigator.onLine) {
-    if (!skipQueue) enqueueOfflineOp('store', { storeKey, payload: sanitized });
+    if (!skipQueue) enqueueOfflineOp('store', sanitized, storeKey);
     return false;
   }
   if (!supabase) {
-    if (!skipQueue) enqueueOfflineOp('store', { storeKey, payload: sanitized });
+    lastSupabaseSyncError = 'Supabase is not configured in this build.';
+    if (!skipQueue) enqueueOfflineOp('store', sanitized, storeKey);
     return false;
   }
 
@@ -330,13 +333,16 @@ export async function saveStoreToSupabase(
       { onConflict: 'store_key' }
     );
     if (error) {
-      if (!skipQueue) enqueueOfflineOp('store', { storeKey, payload: sanitized });
+      lastSupabaseSyncError = error.message || 'Store upsert failed';
+      if (!skipQueue) enqueueOfflineOp('store', sanitized, storeKey);
       return false;
     }
     lastRowSerialized.set(cacheKey, serialized);
     return true;
-  } catch {
-    if (!skipQueue) enqueueOfflineOp('store', { storeKey, payload: sanitized });
+  } catch (err) {
+    lastSupabaseSyncError =
+      err instanceof Error ? err.message : 'Network error saving store';
+    if (!skipQueue) enqueueOfflineOp('store', sanitized, storeKey);
     return false;
   }
 }
@@ -522,8 +528,11 @@ export async function upsertUserToSupabase(user: DqrUser): Promise<boolean> {
       lastRowSerialized.set(cacheKey, serialized);
       return true;
     }
+    lastSupabaseSyncError = retry.error.message || 'User sync failed';
     return false;
-  } catch {
+  } catch (err) {
+    lastSupabaseSyncError =
+      err instanceof Error ? err.message : 'User sync network error';
     return false;
   }
 }
@@ -758,8 +767,11 @@ export async function upsertQuizToSupabase(quiz: QuizRecord): Promise<boolean> {
       lastRowSerialized.set(cacheKey, serialized);
       return true;
     }
+    lastSupabaseSyncError = error.message || 'Quiz sync failed';
     return false;
-  } catch {
+  } catch (err) {
+    lastSupabaseSyncError =
+      err instanceof Error ? err.message : 'Quiz sync network error';
     return false;
   }
 }
@@ -869,8 +881,11 @@ export async function upsertTerritoryToSupabase(
       lastRowSerialized.set(cacheKey, serialized);
       return true;
     }
+    lastSupabaseSyncError = error.message || 'Territory sync failed';
     return false;
-  } catch {
+  } catch (err) {
+    lastSupabaseSyncError =
+      err instanceof Error ? err.message : 'Territory sync network error';
     return false;
   }
 }
@@ -949,8 +964,11 @@ export async function upsertSystemMessageToSupabase(
       lastRowSerialized.set(cacheKey, serialized);
       return true;
     }
+    lastSupabaseSyncError = error.message || 'System message sync failed';
     return false;
-  } catch {
+  } catch (err) {
+    lastSupabaseSyncError =
+      err instanceof Error ? err.message : 'System message sync network error';
     return false;
   }
 }
@@ -1048,9 +1066,12 @@ export async function syncLiveQuizzesToSupabase(
       if (!error) {
         lastRowSerialized.set(cacheKey, serialized);
       } else {
+        lastSupabaseSyncError = error.message || 'Live quiz sync failed';
         allOk = false;
       }
-    } catch {
+    } catch (err) {
+      lastSupabaseSyncError =
+        err instanceof Error ? err.message : 'Live quiz sync network error';
       allOk = false;
     }
   }
@@ -1079,11 +1100,25 @@ export async function deleteLiveQuizFromSupabase(
 export async function flushSupabaseOfflineQueue(): Promise<{
   synced: number;
   remaining: number;
+  error?: string | null;
 }> {
-  if (!supabase || (typeof navigator !== 'undefined' && !navigator.onLine)) {
-    return { synced: 0, remaining: 0 };
+  const currentCount = getOfflineQueueCount();
+  if (!supabase) {
+    return {
+      synced: 0,
+      remaining: currentCount,
+      error: 'Supabase key not configured in this browser build.',
+    };
   }
-  return flushOfflineSyncQueue({
+  if (typeof navigator !== 'undefined' && !navigator.onLine) {
+    return {
+      synced: 0,
+      remaining: currentCount,
+      error: 'Browser is offline.',
+    };
+  }
+  lastSupabaseSyncError = null;
+  const res = await flushOfflineSyncQueue({
     saveStore: (storeKey, payload) =>
       saveStoreToSupabase(storeKey, payload, true),
     syncUsers: (payload) => syncUsersToSupabase(payload as DqrUser[], true),
@@ -1096,4 +1131,8 @@ export async function flushSupabaseOfflineQueue(): Promise<{
     syncLiveQuizzes: (payload) =>
       syncLiveQuizzesToSupabase(payload as LiveQuizShow[], true),
   });
+  return {
+    ...res,
+    error: res.remaining > 0 ? lastSupabaseSyncError : null,
+  };
 }
