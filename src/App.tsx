@@ -2275,6 +2275,9 @@ function MainDqrApp() {
         const nextUsers = usersRef.current.map((u) =>
           u.id === currentUserId ? updatedUser : u
         );
+        const serializedUsers = JSON.stringify(nextUsers);
+        lastSyncedJsonRef.current[STORAGE_KEYS.users] = serializedUsers;
+        lastSyncedUsersJsonRef.current = serializedUsers;
         usersRef.current = nextUsers;
         setUsers(nextUsers);
       }
