@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { CheckCircle2, CloudOff, RefreshCw, WifiOff } from 'lucide-react';
+import { CheckCircle2, CloudOff, RefreshCw, WifiOff, X } from 'lucide-react';
 import { flushSupabaseOfflineQueue } from '../lib/supabase';
 import {
+  clearOfflineSyncQueue,
   getOfflineQueueCount,
   subscribeOfflineQueue,
 } from '../utils/offlineSyncQueue';
@@ -13,10 +14,12 @@ export function OfflineIndicator() {
   const [queuedCount, setQueuedCount] = useState(() => getOfflineQueueCount());
   const [syncing, setSyncing] = useState(false);
   const [justSyncedCount, setJustSyncedCount] = useState<number | null>(null);
+  const [syncError, setSyncError] = useState<string | null>(null);
   const syncedTimerRef = useRef<number | null>(null);
 
   const scheduleClearSynced = useCallback((count: number) => {
     setJustSyncedCount(count);
+    setSyncError(null);
     if (syncedTimerRef.current !== null) {
       window.clearTimeout(syncedTimerRef.current);
     }
@@ -37,6 +40,9 @@ export function OfflineIndicator() {
   useEffect(() => {
     const unsub = subscribeOfflineQueue((ops) => {
       setQueuedCount(ops.length);
+      if (ops.length === 0) {
+        setSyncError(null);
+      }
     });
     return unsub;
   }, []);
@@ -49,6 +55,8 @@ export function OfflineIndicator() {
         const res = await flushSupabaseOfflineQueue();
         if (res.synced > 0) {
           scheduleClearSynced(res.synced);
+        } else if (res.remaining > 0) {
+          setSyncError(res.error || 'Sync failed — check connection or DB schema');
         }
       } finally {
         setSyncing(false);
@@ -77,14 +85,22 @@ export function OfflineIndicator() {
   const handleManualSync = async () => {
     if (!isOnline || syncing) return;
     setSyncing(true);
+    setSyncError(null);
     try {
       const res = await flushSupabaseOfflineQueue();
       if (res.synced > 0) {
         scheduleClearSynced(res.synced);
+      } else if (res.remaining > 0) {
+        setSyncError(res.error || 'Sync failed — check connection or DB schema');
       }
     } finally {
       setSyncing(false);
     }
+  };
+
+  const handleClearQueue = () => {
+    clearOfflineSyncQueue();
+    setSyncError(null);
   };
 
   if (isOnline && queuedCount === 0 && justSyncedCount === null) {
@@ -106,20 +122,35 @@ export function OfflineIndicator() {
       ) : queuedCount > 0 ? (
         <>
           <CloudOff className="h-3.5 w-3.5 text-amber-300" />
-          <span>
+          <span className="max-w-[260px] truncate" title={syncError || undefined}>
             {syncing
               ? `Syncing ${queuedCount} queued change${queuedCount === 1 ? '' : 's'}...`
-              : `${queuedCount} pending sync`}
+              : syncError
+                ? `${queuedCount} pending (${syncError})`
+                : `${queuedCount} pending sync`}
           </span>
           {!syncing && (
-            <button
-              type="button"
-              onClick={handleManualSync}
-              className="ml-1 inline-flex items-center gap-1 rounded-md border border-[#d4af37]/50 bg-[#d4af37]/20 px-2 py-0.5 text-[10px] font-bold text-[#f8e6a0] hover:bg-[#d4af37]/35 cursor-pointer"
-            >
-              <RefreshCw className="h-2.5 w-2.5" />
-              <span>Sync Now</span>
-            </button>
+            <>
+              <button
+                type="button"
+                onClick={handleManualSync}
+                className="ml-1 inline-flex items-center gap-1 rounded-md border border-[#d4af37]/50 bg-[#d4af37]/20 px-2 py-0.5 text-[10px] font-bold text-[#f8e6a0] hover:bg-[#d4af37]/35 cursor-pointer"
+              >
+                <RefreshCw className="h-2.5 w-2.5" />
+                <span>Sync Now</span>
+              </button>
+              {syncError && (
+                <button
+                  type="button"
+                  onClick={handleClearQueue}
+                  title="Dismiss stuck offline queue item"
+                  className="inline-flex items-center gap-1 rounded-md border border-rose-400/40 bg-rose-500/15 px-1.5 py-0.5 text-[10px] font-bold text-rose-200 hover:bg-rose-500/30 cursor-pointer"
+                >
+                  <X className="h-2.5 w-2.5" />
+                  <span>Clear</span>
+                </button>
+              )}
+            </>
           )}
         </>
       ) : (
