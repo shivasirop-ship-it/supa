@@ -8,7 +8,7 @@ import { LiveQuizProjectorSnapshot } from './liveQuizProjector';
 
 export const ACTIVE_LIVE_SESSION_KEY = 'dqr_active_live_session';
 export const LIVE_PARTY_SNAPSHOT_KEY = 'dqr_live_party_snapshot';
-export const PARTY_HEARTBEAT_TIMEOUT_MS = 50_000; // 50 seconds
+export const PARTY_HEARTBEAT_TIMEOUT_MS = 6 * 60 * 60 * 1000; // 6 hours active window
 
 export interface LivePartySession {
   partyCode: string;
@@ -142,10 +142,11 @@ export async function validatePartyCode(
   }
 
   const now = Date.now();
-  if (now - (session.lastHeartbeat || 0) > PARTY_HEARTBEAT_TIMEOUT_MS) {
+  const sessionAge = now - (session.hostStartedAt || session.lastHeartbeat || 0);
+  if (sessionAge > PARTY_HEARTBEAT_TIMEOUT_MS) {
     return {
       valid: false,
-      error: 'This live session has expired or the host has disconnected.',
+      error: 'This live session has expired. Please ask the host to start a new show.',
     };
   }
 
