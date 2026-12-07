@@ -122,11 +122,28 @@ export async function flushOfflineSyncQueue(
       let ok = false;
       try {
         switch (op.kind) {
-          case 'store':
-            ok = op.storeKey
-              ? await executors.saveStore(op.storeKey, op.payload)
+          case 'store': {
+            let targetKey = op.storeKey;
+            let targetPayload = op.payload;
+            if (
+              !targetKey &&
+              op.payload &&
+              typeof op.payload === 'object' &&
+              'storeKey' in op.payload &&
+              'payload' in op.payload
+            ) {
+              const wrapped = op.payload as {
+                storeKey?: string;
+                payload?: unknown;
+              };
+              targetKey = wrapped.storeKey;
+              targetPayload = wrapped.payload;
+            }
+            ok = targetKey
+              ? await executors.saveStore(targetKey, targetPayload)
               : true;
             break;
+          }
           case 'users':
             ok = await executors.syncUsers(op.payload);
             break;
