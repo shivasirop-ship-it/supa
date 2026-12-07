@@ -1,0 +1,716 @@
+{
+  "entities": {
+    "AdminRegistry": {
+      "title": "AdminRegistry",
+      "description": "Trusted administrator grant records keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 180
+        },
+        "grantedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "grantedBy", "createdAt", "updatedAt"]
+    },
+    "FirebaseUserProfile": {
+      "title": "FirebaseUserProfile",
+      "description": "Private authenticated Google user account linkage and PII.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 180
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "photoUrl": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "dqrUserId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "displayName", "createdAt", "updatedAt"]
+    },
+    "DqrUserCredential": {
+      "title": "DqrUserCredential",
+      "description": "Isolated hashed PIN and RBAC permissions per DQR club member.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "usernameLower": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "ownerUid": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "pinHash": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin", "host", "moderator", "editor", "member"]
+        },
+        "customPermissions": {
+          "type": "array",
+          "description": "Bounded RBAC permission overrides (max 32)"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["userId", "usernameLower", "role", "createdAt", "updatedAt"]
+    },
+    "DqrPublicUser": {
+      "title": "DqrPublicUser",
+      "description": "Club member public profile, stats, ranks, and cosmetics without PII or PIN hashes.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "visibility": {
+          "type": "string",
+          "enum": ["club"]
+        },
+        "ownerUid": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "username": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "fullName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin", "host", "moderator", "editor", "member"]
+        },
+        "xp": {
+          "type": "number"
+        },
+        "level": {
+          "type": "number"
+        },
+        "rankId": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "streak": {
+          "type": "number"
+        },
+        "payload": {
+          "type": "object",
+          "description": "Sanitized public DqrUser profile map without pin or pinHash"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "visibility",
+        "username",
+        "fullName",
+        "role",
+        "xp",
+        "level",
+        "rankId",
+        "streak",
+        "payload",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "DqrStoreDocument": {
+      "title": "DqrStoreDocument",
+      "description": "Structured club configuration or domain state document keyed by storeKey.",
+      "type": "object",
+      "properties": {
+        "storeKey": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "visibility": {
+          "type": "string",
+          "enum": ["club"]
+        },
+        "updatedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "payload": {
+          "type": "object",
+          "description": "Typed domain bundle map"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["storeKey", "visibility", "updatedBy", "createdAt", "updatedAt"]
+    },
+    "DqrQuizRecord": {
+      "title": "DqrQuizRecord",
+      "description": "Historical club quiz result record.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "visibility": {
+          "type": "string",
+          "enum": ["club"]
+        },
+        "quizName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "yearBS": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "position": {
+          "type": "string",
+          "maxLength": 48
+        },
+        "createdAtMs": {
+          "type": "number"
+        },
+        "payload": {
+          "type": "object"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "visibility",
+        "quizName",
+        "yearBS",
+        "position",
+        "createdAtMs",
+        "payload",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "DqrTerritory": {
+      "title": "DqrTerritory",
+      "description": "Club territory stronghold and question bank.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "visibility": {
+          "type": "string",
+          "enum": ["club"]
+        },
+        "code": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "payload": {
+          "type": "object"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "visibility", "code", "name", "payload", "createdAt", "updatedAt"]
+    },
+    "DqrSystemMessage": {
+      "title": "DqrSystemMessage",
+      "description": "Direct user-to-system support/notice message.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "ownerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "sender": {
+          "type": "string",
+          "enum": ["user", "system"]
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+        },
+        "createdAtMs": {
+          "type": "number"
+        },
+        "readByAdmin": {
+          "type": "boolean"
+        },
+        "readByUser": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "ownerUid",
+        "sender",
+        "text",
+        "createdAtMs",
+        "readByAdmin",
+        "readByUser",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "DqrLiveQuizShow": {
+      "title": "DqrLiveQuizShow",
+      "description": "Live quiz show configuration, rounds, and questions.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "visibility": {
+          "type": "string",
+          "enum": ["club"]
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "createdAtMs": {
+          "type": "number"
+        },
+        "payload": {
+          "type": "object"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "visibility", "name", "createdAtMs", "payload", "createdAt", "updatedAt"]
+    },
+    "DqrPresenceSession": {
+      "title": "DqrPresenceSession",
+      "description": "Live presence state for club online indicators and Silence Room sitters.",
+      "type": "object",
+      "properties": {
+        "sessionId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "userId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "room": {
+          "type": "string",
+          "enum": ["global", "silence"]
+        },
+        "isOnline": {
+          "type": "boolean"
+        },
+        "lastActiveMs": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "sessionId",
+        "ownerUid",
+        "room",
+        "isOnline",
+        "lastActiveMs",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "DqrLiveRoom": {
+      "title": "DqrLiveRoom",
+      "description": "Live quiz buzzer room state or audience party broadcast snapshot.",
+      "type": "object",
+      "properties": {
+        "roomId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "kind": {
+          "type": "string",
+          "enum": ["buzzer", "party", "duel"]
+        },
+        "visibility": {
+          "type": "string",
+          "enum": ["club"]
+        },
+        "hostUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "active": {
+          "type": "boolean"
+        },
+        "payload": {
+          "type": "object"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["roomId", "kind", "visibility", "hostUid", "active", "payload", "createdAt", "updatedAt"]
+    },
+    "DqrLiveRoomEvent": {
+      "title": "DqrLiveRoomEvent",
+      "description": "Participant buzz press or audience presence ping in a live room.",
+      "type": "object",
+      "properties": {
+        "eventId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "senderUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "eventType": {
+          "type": "string",
+          "enum": ["hello", "claim", "press", "audience_ping"]
+        },
+        "teamId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "teamName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "clientId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "createdAtMs": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["eventId", "senderUid", "eventType", "createdAtMs", "createdAt", "updatedAt"]
+    },
+    "ConnectMessageDoc": {
+      "title": "ConnectMessageDoc",
+      "description": "Ephemeral 72-hour DQR Connect chat message.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "conversationId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "senderId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "senderUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "body": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "expiresAtMs": {
+          "type": "number"
+        },
+        "payload": {
+          "type": "object"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "conversationId",
+        "senderId",
+        "senderUid",
+        "body",
+        "expiresAtMs",
+        "payload",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ConnectAssignmentDoc": {
+      "title": "ConnectAssignmentDoc",
+      "description": "Personalized Connect daily assignment.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "ownerUid": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "status": {
+          "type": "string",
+          "enum": ["not_issued", "issued", "submitted", "reviewed"]
+        },
+        "assignedDate": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "payload": {
+          "type": "object"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "userId", "status", "assignedDate", "payload", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminRegistry" },
+      "description": "Admin role grants keyed by Firebase Auth UID."
+    },
+    "/firebase_users/{uid}": {
+      "schema": { "$ref": "#/entities/FirebaseUserProfile" },
+      "description": "Authenticated user PII and DQR profile link."
+    },
+    "/dqr_user_auth/{userId}": {
+      "schema": { "$ref": "#/entities/DqrUserCredential" },
+      "description": "Hashed PIN and RBAC permissions isolated from public user profiles."
+    },
+    "/dqr_users/{userId}": {
+      "schema": { "$ref": "#/entities/DqrPublicUser" },
+      "description": "Public club member rankings and showcase state without PII."
+    },
+    "/dqr_store/{storeKey}": {
+      "schema": { "$ref": "#/entities/DqrStoreDocument" },
+      "description": "Club configuration, progression rules, newspaper, and domain state bundles."
+    },
+    "/dqr_quizzes/{quizId}": {
+      "schema": { "$ref": "#/entities/DqrQuizRecord" },
+      "description": "Club quiz tournament history records."
+    },
+    "/dqr_territories/{territoryId}": {
+      "schema": { "$ref": "#/entities/DqrTerritory" },
+      "description": "Territory Strongholds challenges and conquest history."
+    },
+    "/dqr_system_messages/{messageId}": {
+      "schema": { "$ref": "#/entities/DqrSystemMessage" },
+      "description": "User-to-System direct message inbox threads."
+    },
+    "/dqr_live_quizzes/{liveQuizId}": {
+      "schema": { "$ref": "#/entities/DqrLiveQuizShow" },
+      "description": "Live Quiz Show decks, rounds, and questions."
+    },
+    "/dqr_presence/{sessionId}": {
+      "schema": { "$ref": "#/entities/DqrPresenceSession" },
+      "description": "Online presence and Silence Room sitter indicators."
+    },
+    "/dqr_live_rooms/{roomId}": {
+      "schema": { "$ref": "#/entities/DqrLiveRoom" },
+      "description": "Live Quiz phone buzzer rooms, audience party broadcasts, and duel sync rooms."
+    },
+    "/dqr_live_rooms/{roomId}/events/{eventId}": {
+      "schema": { "$ref": "#/entities/DqrLiveRoomEvent" },
+      "description": "Subcollection of participant buzzer presses and room claims."
+    },
+    "/connect_messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ConnectMessageDoc" },
+      "description": "Ephemeral 72h DQR Connect messages."
+    },
+    "/connect_assignments/{assignmentId}": {
+      "schema": { "$ref": "#/entities/ConnectAssignmentDoc" },
+      "description": "DQR Connect personalized daily assignments."
+    },
+    "/test/connection": {
+      "schema": { "$ref": "#/entities/DqrStoreDocument" },
+      "description": "Connectivity health check sentinel document."
+    }
+  }
+}

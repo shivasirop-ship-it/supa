@@ -1,0 +1,600 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 1. Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 2. Reusable Hardened Primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'bhattaraidijan80@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidRole(role) {
+      return role is string && role in ['admin', 'host', 'moderator', 'editor', 'member'];
+    }
+
+    // 3. Entity Validation Blueprints
+    function isValidAdminRegistry(data) {
+      return data.keys().hasAll(['uid', 'email', 'grantedBy', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'email', 'grantedBy', 'createdAt', 'updatedAt'])
+        && isValidId(data.uid)
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 180
+        && data.grantedBy is string && data.grantedBy.size() >= 1 && data.grantedBy.size() <= 128
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidFirebaseUserProfile(data) {
+      return data.keys().hasAll(['uid', 'email', 'displayName', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'email', 'displayName', 'photoUrl', 'dqrUserId', 'createdAt', 'updatedAt'])
+        && isValidId(data.uid)
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 180
+        && data.displayName is string && data.displayName.size() <= 120
+        && (!('photoUrl' in data) || data.photoUrl == null || (data.photoUrl is string && data.photoUrl.size() <= 1000))
+        && (!('dqrUserId' in data) || data.dqrUserId == null || (data.dqrUserId is string && data.dqrUserId.size() <= 128))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidDqrUserCredential(data) {
+      return data.keys().hasAll(['userId', 'usernameLower', 'role', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['userId', 'usernameLower', 'ownerUid', 'pinHash', 'role', 'customPermissions', 'createdAt', 'updatedAt'])
+        && isValidId(data.userId)
+        && data.usernameLower is string && data.usernameLower.size() >= 1 && data.usernameLower.size() <= 80
+        && (!('ownerUid' in data) || data.ownerUid == null || (data.ownerUid is string && data.ownerUid.size() <= 128))
+        && (!('pinHash' in data) || data.pinHash == null || (data.pinHash is string && data.pinHash.size() <= 300))
+        && isValidRole(data.role)
+        && (!('customPermissions' in data) || (data.customPermissions is list && data.customPermissions.size() <= 32 && (data.customPermissions.size() == 0 || data.customPermissions[0] is string)))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidDqrPublicUser(data) {
+      return data.keys().hasAll(['id', 'visibility', 'username', 'fullName', 'role', 'xp', 'level', 'rankId', 'streak', 'payload', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'visibility', 'ownerUid', 'username', 'fullName', 'role', 'xp', 'level', 'rankId', 'streak', 'payload', 'createdAt', 'updatedAt'])
+        && isValidId(data.id)
+        && data.visibility == 'club'
+        && (!('ownerUid' in data) || data.ownerUid == null || (data.ownerUid is string && data.ownerUid.size() <= 128))
+        && data.username is string && data.username.size() >= 1 && data.username.size() <= 80
+        && data.fullName is string && data.fullName.size() >= 1 && data.fullName.size() <= 120
+        && isValidRole(data.role)
+        && (data.xp is int || data.xp is float)
+        && (data.level is int || data.level is float)
+        && data.rankId is string && data.rankId.size() <= 64
+        && (data.streak is int || data.streak is float)
+        && data.payload is map
+        && !('pin' in data.payload)
+        && !('pinHash' in data.payload)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidDqrStoreDocument(data) {
+      return data.keys().hasAll(['storeKey', 'visibility', 'updatedBy', 'payload', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['storeKey', 'visibility', 'updatedBy', 'payload', 'createdAt', 'updatedAt'])
+        && isValidId(data.storeKey)
+        && data.visibility == 'club'
+        && data.updatedBy is string && data.updatedBy.size() >= 1 && data.updatedBy.size() <= 128
+        && data.payload is map
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidDqrQuizRecord(data) {
+      return data.keys().hasAll(['id', 'visibility', 'quizName', 'yearBS', 'position', 'createdAtMs', 'payload', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'visibility', 'quizName', 'yearBS', 'position', 'createdAtMs', 'payload', 'createdAt', 'updatedAt'])
+        && isValidId(data.id)
+        && data.visibility == 'club'
+        && data.quizName is string && data.quizName.size() >= 1 && data.quizName.size() <= 160
+        && data.yearBS is string && data.yearBS.size() <= 32
+        && data.position is string && data.position.size() <= 48
+        && (data.createdAtMs is int || data.createdAtMs is float)
+        && data.payload is map
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidDqrTerritory(data) {
+      return data.keys().hasAll(['id', 'visibility', 'code', 'name', 'payload', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'visibility', 'code', 'name', 'payload', 'createdAt', 'updatedAt'])
+        && isValidId(data.id)
+        && data.visibility == 'club'
+        && data.code is string && data.code.size() >= 1 && data.code.size() <= 32
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 120
+        && data.payload is map
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidDqrSystemMessage(data) {
+      return data.keys().hasAll(['id', 'userId', 'ownerUid', 'sender', 'text', 'createdAtMs', 'readByAdmin', 'readByUser', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'userId', 'ownerUid', 'sender', 'text', 'createdAtMs', 'readByAdmin', 'readByUser', 'createdAt', 'updatedAt'])
+        && isValidId(data.id)
+        && data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128
+        && data.ownerUid is string && data.ownerUid.size() >= 1 && data.ownerUid.size() <= 128
+        && data.sender in ['user', 'system']
+        && data.text is string && data.text.size() >= 1 && data.text.size() <= 4000
+        && (data.createdAtMs is int || data.createdAtMs is float)
+        && data.readByAdmin is bool
+        && data.readByUser is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidDqrLiveQuizShow(data) {
+      return data.keys().hasAll(['id', 'visibility', 'name', 'createdAtMs', 'payload', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'visibility', 'name', 'createdAtMs', 'payload', 'createdAt', 'updatedAt'])
+        && isValidId(data.id)
+        && data.visibility == 'club'
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 160
+        && (data.createdAtMs is int || data.createdAtMs is float)
+        && data.payload is map
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidDqrPresenceSession(data) {
+      return data.keys().hasAll(['sessionId', 'ownerUid', 'room', 'isOnline', 'lastActiveMs', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['sessionId', 'ownerUid', 'userId', 'room', 'isOnline', 'lastActiveMs', 'createdAt', 'updatedAt'])
+        && isValidId(data.sessionId)
+        && data.ownerUid is string && data.ownerUid.size() >= 1 && data.ownerUid.size() <= 128
+        && (!('userId' in data) || data.userId == null || (data.userId is string && data.userId.size() <= 128))
+        && data.room in ['global', 'silence']
+        && data.isOnline is bool
+        && (data.lastActiveMs is int || data.lastActiveMs is float)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidDqrLiveRoom(data) {
+      return data.keys().hasAll(['roomId', 'kind', 'visibility', 'hostUid', 'active', 'payload', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['roomId', 'kind', 'visibility', 'hostUid', 'active', 'payload', 'createdAt', 'updatedAt'])
+        && isValidId(data.roomId)
+        && data.kind in ['buzzer', 'party', 'duel']
+        && data.visibility == 'club'
+        && data.hostUid is string && data.hostUid.size() >= 1 && data.hostUid.size() <= 128
+        && data.active is bool
+        && data.payload is map
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidDqrLiveRoomEvent(data) {
+      return data.keys().hasAll(['eventId', 'senderUid', 'eventType', 'createdAtMs', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['eventId', 'senderUid', 'eventType', 'teamId', 'teamName', 'clientId', 'createdAtMs', 'createdAt', 'updatedAt'])
+        && isValidId(data.eventId)
+        && data.senderUid is string && data.senderUid.size() >= 1 && data.senderUid.size() <= 128
+        && data.eventType in ['hello', 'claim', 'press', 'audience_ping']
+        && (!('teamId' in data) || data.teamId == null || (data.teamId is string && data.teamId.size() <= 128))
+        && (!('teamName' in data) || data.teamName == null || (data.teamName is string && data.teamName.size() <= 120))
+        && (!('clientId' in data) || data.clientId == null || (data.clientId is string && data.clientId.size() <= 128))
+        && (data.createdAtMs is int || data.createdAtMs is float)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidConnectMessageDoc(data) {
+      return data.keys().hasAll(['id', 'conversationId', 'senderId', 'senderUid', 'body', 'expiresAtMs', 'payload', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'conversationId', 'senderId', 'senderUid', 'body', 'expiresAtMs', 'payload', 'createdAt', 'updatedAt'])
+        && isValidId(data.id)
+        && data.conversationId is string && data.conversationId.size() >= 1 && data.conversationId.size() <= 128
+        && data.senderId is string && data.senderId.size() >= 1 && data.senderId.size() <= 128
+        && data.senderUid is string && data.senderUid.size() >= 1 && data.senderUid.size() <= 128
+        && data.body is string && data.body.size() <= 4000
+        && (data.expiresAtMs is int || data.expiresAtMs is float)
+        && data.payload is map
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidConnectAssignmentDoc(data) {
+      return data.keys().hasAll(['id', 'userId', 'status', 'assignedDate', 'payload', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'userId', 'ownerUid', 'status', 'assignedDate', 'payload', 'createdAt', 'updatedAt'])
+        && isValidId(data.id)
+        && data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128
+        && (!('ownerUid' in data) || data.ownerUid == null || (data.ownerUid is string && data.ownerUid.size() <= 128))
+        && data.status in ['not_issued', 'issued', 'submitted', 'reviewed']
+        && data.assignedDate is string && data.assignedDate.size() <= 32
+        && data.payload is map
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // 4. Collection Rules
+    match /admins/{uid} {
+      allow get: if isVerifiedUser() && isValidId(uid) && (uid == request.auth.uid || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isAdmin() && isValidId(uid) && isValidAdminRegistry(incoming())
+        && incoming().uid == uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin() && isValidId(uid) && isValidAdminRegistry(incoming())
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time;
+      allow delete: if isAdmin() && isValidId(uid);
+    }
+
+    match /firebase_users/{uid} {
+      allow get: if isVerifiedUser() && isValidId(uid) && (uid == request.auth.uid || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isVerifiedUser() && isValidId(uid)
+        && isValidFirebaseUserProfile(incoming())
+        && incoming().uid == request.auth.uid
+        && uid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser() && isValidId(uid)
+        && isValidFirebaseUserProfile(incoming())
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (
+            uid == request.auth.uid
+            && incoming().email == existing().email
+            && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'photoUrl', 'dqrUserId', 'updatedAt'])
+          )
+        );
+      allow delete: if isAdmin() && isValidId(uid);
+    }
+
+    match /dqr_user_auth/{userId} {
+      allow get: if isVerifiedUser() && isValidId(userId)
+        && (isAdmin() || existing().ownerUid == request.auth.uid || !('ownerUid' in existing()) || existing().ownerUid == null);
+      allow list: if isAdmin();
+      allow create: if isAdmin() && isValidId(userId)
+        && isValidDqrUserCredential(incoming())
+        && incoming().userId == userId
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser() && isValidId(userId)
+        && isValidDqrUserCredential(incoming())
+        && incoming().userId == existing().userId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (
+            (!('ownerUid' in existing()) || existing().ownerUid == null)
+            && incoming().ownerUid == request.auth.uid
+            && incoming().role == existing().role
+            && incoming().diff(existing()).affectedKeys().hasOnly(['ownerUid', 'updatedAt'])
+          ) ||
+          (
+            existing().ownerUid == request.auth.uid
+            && incoming().ownerUid == existing().ownerUid
+            && incoming().role == existing().role
+            && incoming().diff(existing()).affectedKeys().hasOnly(['pinHash', 'updatedAt'])
+          )
+        );
+      allow delete: if isAdmin() && isValidId(userId);
+    }
+
+    match /dqr_users/{userId} {
+      allow get: if isVerifiedUser() && isValidId(userId)
+        && (existing().visibility == 'club' || isAdmin());
+      allow list: if isVerifiedUser()
+        && (existing().visibility == 'club' || isAdmin());
+      allow create: if isAdmin() && isValidId(userId)
+        && isValidDqrPublicUser(incoming())
+        && incoming().id == userId
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser() && isValidId(userId)
+        && isValidDqrPublicUser(incoming())
+        && incoming().id == existing().id
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (
+            existing().ownerUid == request.auth.uid
+            && incoming().role == existing().role
+            && incoming().diff(existing()).affectedKeys().hasOnly(['payload', 'xp', 'level', 'rankId', 'streak', 'fullName', 'updatedAt'])
+          )
+        );
+      allow delete: if isAdmin() && isValidId(userId);
+    }
+
+    match /dqr_store/{storeKey} {
+      allow get: if isVerifiedUser() && isValidId(storeKey)
+        && (existing().visibility == 'club' || isAdmin());
+      allow list: if isVerifiedUser()
+        && (existing().visibility == 'club' || isAdmin());
+      allow create: if isVerifiedUser() && isValidId(storeKey)
+        && isValidDqrStoreDocument(incoming())
+        && incoming().storeKey == storeKey
+        && incoming().updatedBy == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          storeKey.matches('^dqr_v2_(connect_state|duel_matches|anon_questions|user_quotes|reflex_records|user_moods|challenge_claims|predictions|weekly_trackers|rivalries|yearly_records|verdicts|guidance)$') ||
+          storeKey.matches('^dqr_(active_live_session|live_party_snapshot)$')
+        );
+      allow update: if isVerifiedUser() && isValidId(storeKey)
+        && isValidDqrStoreDocument(incoming())
+        && incoming().storeKey == existing().storeKey
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().updatedBy == request.auth.uid
+        && (
+          isAdmin() ||
+          (
+            (
+              storeKey.matches('^dqr_v2_(connect_state|duel_matches|anon_questions|user_quotes|reflex_records|user_moods|challenge_claims|predictions|weekly_trackers|rivalries|yearly_records|verdicts|guidance)$') ||
+              storeKey.matches('^dqr_(active_live_session|live_party_snapshot)$')
+            )
+            && incoming().diff(existing()).affectedKeys().hasOnly(['payload', 'updatedBy', 'updatedAt'])
+          )
+        );
+      allow delete: if isAdmin() && isValidId(storeKey);
+    }
+
+    match /dqr_quizzes/{quizId} {
+      allow get: if isVerifiedUser() && isValidId(quizId)
+        && (existing().visibility == 'club' || isAdmin());
+      allow list: if isVerifiedUser()
+        && (existing().visibility == 'club' || isAdmin());
+      allow create: if isAdmin() && isValidId(quizId)
+        && isValidDqrQuizRecord(incoming())
+        && incoming().id == quizId
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser() && isValidId(quizId)
+        && isValidDqrQuizRecord(incoming())
+        && incoming().id == existing().id
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          incoming().diff(existing()).affectedKeys().hasOnly(['payload', 'updatedAt'])
+        );
+      allow delete: if isAdmin() && isValidId(quizId);
+    }
+
+    match /dqr_territories/{territoryId} {
+      allow get: if isVerifiedUser() && isValidId(territoryId)
+        && (existing().visibility == 'club' || isAdmin());
+      allow list: if isVerifiedUser()
+        && (existing().visibility == 'club' || isAdmin());
+      allow create: if isAdmin() && isValidId(territoryId)
+        && isValidDqrTerritory(incoming())
+        && incoming().id == territoryId
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser() && isValidId(territoryId)
+        && isValidDqrTerritory(incoming())
+        && incoming().id == existing().id
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          incoming().diff(existing()).affectedKeys().hasOnly(['payload', 'updatedAt'])
+        );
+      allow delete: if isAdmin() && isValidId(territoryId);
+    }
+
+    match /dqr_system_messages/{messageId} {
+      allow get: if isVerifiedUser() && isValidId(messageId)
+        && (existing().ownerUid == request.auth.uid || isAdmin());
+      allow list: if isVerifiedUser()
+        && (existing().ownerUid == request.auth.uid || isAdmin());
+      allow create: if isVerifiedUser() && isValidId(messageId)
+        && isValidDqrSystemMessage(incoming())
+        && incoming().id == messageId
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (incoming().ownerUid == request.auth.uid && incoming().sender == 'user')
+        );
+      allow update: if isVerifiedUser() && isValidId(messageId)
+        && isValidDqrSystemMessage(incoming())
+        && incoming().id == existing().id
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (
+            existing().ownerUid == request.auth.uid
+            && incoming().diff(existing()).affectedKeys().hasOnly(['readByUser', 'updatedAt'])
+          )
+        );
+      allow delete: if isAdmin() && isValidId(messageId);
+    }
+
+    match /dqr_live_quizzes/{liveQuizId} {
+      allow get: if isVerifiedUser() && isValidId(liveQuizId)
+        && (existing().visibility == 'club' || isAdmin());
+      allow list: if isVerifiedUser()
+        && (existing().visibility == 'club' || isAdmin());
+      allow create: if isAdmin() && isValidId(liveQuizId)
+        && isValidDqrLiveQuizShow(incoming())
+        && incoming().id == liveQuizId
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin() && isValidId(liveQuizId)
+        && isValidDqrLiveQuizShow(incoming())
+        && incoming().id == existing().id
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time;
+      allow delete: if isAdmin() && isValidId(liveQuizId);
+    }
+
+    match /dqr_presence/{sessionId} {
+      allow get: if isVerifiedUser() && isValidId(sessionId)
+        && (existing().room == 'global' || existing().room == 'silence' || existing().ownerUid == request.auth.uid || isAdmin());
+      allow list: if isVerifiedUser()
+        && (existing().isOnline == true || existing().ownerUid == request.auth.uid || isAdmin());
+      allow create: if isVerifiedUser() && isValidId(sessionId)
+        && isValidDqrPresenceSession(incoming())
+        && incoming().sessionId == sessionId
+        && incoming().ownerUid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser() && isValidId(sessionId)
+        && isValidDqrPresenceSession(incoming())
+        && incoming().sessionId == existing().sessionId
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (
+            existing().ownerUid == request.auth.uid
+            && incoming().diff(existing()).affectedKeys().hasOnly(['isOnline', 'lastActiveMs', 'userId', 'updatedAt'])
+          )
+        );
+      allow delete: if isVerifiedUser() && isValidId(sessionId)
+        && (existing().ownerUid == request.auth.uid || isAdmin());
+    }
+
+    match /dqr_live_rooms/{roomId} {
+      allow get: if isVerifiedUser() && isValidId(roomId)
+        && (existing().visibility == 'club' || isAdmin());
+      allow list: if isVerifiedUser()
+        && (existing().visibility == 'club' || isAdmin());
+      allow create: if isVerifiedUser() && isValidId(roomId)
+        && isValidDqrLiveRoom(incoming())
+        && incoming().roomId == roomId
+        && incoming().hostUid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser() && isValidId(roomId)
+        && isValidDqrLiveRoom(incoming())
+        && incoming().roomId == existing().roomId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (
+            existing().hostUid == request.auth.uid
+            && incoming().hostUid == existing().hostUid
+            && incoming().diff(existing()).affectedKeys().hasOnly(['active', 'payload', 'updatedAt'])
+          )
+        );
+      allow delete: if isVerifiedUser() && isValidId(roomId)
+        && (existing().hostUid == request.auth.uid || isAdmin());
+
+      match /events/{eventId} {
+        allow get: if isVerifiedUser() && isValidId(eventId)
+          && get(/databases/$(database)/documents/dqr_live_rooms/$(roomId)).data.active == true;
+        allow list: if isVerifiedUser()
+          && (
+            get(/databases/$(database)/documents/dqr_live_rooms/$(roomId)).data.hostUid == request.auth.uid ||
+            existing().senderUid == request.auth.uid ||
+            isAdmin()
+          );
+        allow create: if isVerifiedUser() && isValidId(eventId)
+          && isValidDqrLiveRoomEvent(incoming())
+          && incoming().eventId == eventId
+          && incoming().senderUid == request.auth.uid
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/dqr_live_rooms/$(roomId))
+          && get(/databases/$(database)/documents/dqr_live_rooms/$(roomId)).data.active == true;
+        allow update: if isVerifiedUser() && isValidId(eventId)
+          && isValidDqrLiveRoomEvent(incoming())
+          && incoming().eventId == existing().eventId
+          && incoming().senderUid == existing().senderUid
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            isAdmin() ||
+            (
+              existing().senderUid == request.auth.uid
+              && incoming().diff(existing()).affectedKeys().hasOnly(['teamId', 'teamName', 'eventType', 'createdAtMs', 'updatedAt'])
+            )
+          );
+        allow delete: if isVerifiedUser() && isValidId(eventId)
+          && (
+            existing().senderUid == request.auth.uid ||
+            get(/databases/$(database)/documents/dqr_live_rooms/$(roomId)).data.hostUid == request.auth.uid ||
+            isAdmin()
+          );
+      }
+    }
+
+    match /connect_messages/{messageId} {
+      allow get: if isVerifiedUser() && isValidId(messageId)
+        && (existing().expiresAtMs > 0 || isAdmin());
+      allow list: if isVerifiedUser()
+        && (existing().expiresAtMs > 0 || isAdmin());
+      allow create: if isVerifiedUser() && isValidId(messageId)
+        && isValidConnectMessageDoc(incoming())
+        && incoming().id == messageId
+        && incoming().senderUid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser() && isValidId(messageId)
+        && isValidConnectMessageDoc(incoming())
+        && incoming().id == existing().id
+        && incoming().senderUid == existing().senderUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && isAdmin();
+      allow delete: if isVerifiedUser() && isValidId(messageId)
+        && (existing().senderUid == request.auth.uid || isAdmin());
+    }
+
+    match /connect_assignments/{assignmentId} {
+      allow get: if isVerifiedUser() && isValidId(assignmentId)
+        && (existing().ownerUid == request.auth.uid || isAdmin());
+      allow list: if isVerifiedUser()
+        && (existing().ownerUid == request.auth.uid || isAdmin());
+      allow create: if isAdmin() && isValidId(assignmentId)
+        && isValidConnectAssignmentDoc(incoming())
+        && incoming().id == assignmentId
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser() && isValidId(assignmentId)
+        && isValidConnectAssignmentDoc(incoming())
+        && incoming().id == existing().id
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (
+            existing().ownerUid == request.auth.uid
+            && existing().status != 'reviewed'
+            && incoming().status in ['issued', 'submitted']
+            && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'payload', 'updatedAt'])
+          )
+        );
+      allow delete: if isAdmin() && isValidId(assignmentId);
+    }
+
+    match /test/connection {
+      allow get: if isVerifiedUser() || isAdmin();
+    }
+  }
+}
