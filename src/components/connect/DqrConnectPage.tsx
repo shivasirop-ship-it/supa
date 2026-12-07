@@ -101,6 +101,7 @@ export function DqrConnectPage({
   const rewardLockRef = useRef<Set<string>>(new Set());
   const connectStateRef = useRef(connectState);
   connectStateRef.current = connectState;
+  const lastServerCleanupAtRef = useRef<number>(0);
 
   const refreshSchemaAndRelational = useCallback(async () => {
     const status = await probeConnectSchemaStatus();
@@ -245,7 +246,12 @@ export function DqrConnectPage({
     if (removedImagePaths.length > 0) {
       await deleteConnectImagesFromStorage(removedImagePaths);
     }
-    if (schemaStatus?.tablesReady) {
+    if (
+      schemaStatus?.tablesReady &&
+      (removedImagePaths.length > 0 ||
+        now - lastServerCleanupAtRef.current >= 15 * 60_000)
+    ) {
+      lastServerCleanupAtRef.current = now;
       await cleanupExpiredConnectMessagesSupabase();
     }
   }, [onUpdateConnectState, schemaStatus?.tablesReady]);
