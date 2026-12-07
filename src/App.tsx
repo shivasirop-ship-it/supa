@@ -988,9 +988,9 @@ function MainDqrApp() {
     }
   }, []);
 
-  const hydrateFromSupabase = useCallback(async () => {
-    if (!supabase) return;
-    if (hydratingRef.current) return;
+  const hydrateFromSupabase = useCallback(async (): Promise<boolean> => {
+    if (!supabase) return false;
+    if (hydratingRef.current) return false;
     hydratingRef.current = true;
     try {
     const [
@@ -1277,9 +1277,13 @@ function MainDqrApp() {
       });
     }
 
-    if (Object.keys(merged).length > 0) {
+    const hasCloudData = Object.keys(merged).length > 0;
+    if (hasCloudData) {
       applyRemoteStore(merged);
     }
+    return hasCloudData || tableUsers !== null;
+    } catch {
+      return false;
     } finally {
       hydratingRef.current = false;
     }
@@ -1433,12 +1437,26 @@ function MainDqrApp() {
     let active = true;
     let lastResumeHydrateAt = 0;
 
+    let retryTimer: number | null = null;
     (async () => {
-      await hydrateFromSupabase();
+      const ok = await hydrateFromSupabase();
       if (!active) return;
-      cloudHydratedRef.current = true;
-      cloudReadyRef.current = true;
-      setCloudReady(true);
+      if (ok) {
+        cloudHydratedRef.current = true;
+        cloudReadyRef.current = true;
+        setCloudReady(true);
+      } else {
+        retryTimer = window.setTimeout(async () => {
+          if (!active) return;
+          const retryOk = await hydrateFromSupabase();
+          if (!active) return;
+          if (retryOk) {
+            cloudHydratedRef.current = true;
+          }
+          cloudReadyRef.current = true;
+          setCloudReady(true);
+        }, 2000);
+      }
     })();
 
     const handleVisibilityOrFocus = () => {
@@ -1686,6 +1704,9 @@ function MainDqrApp() {
 
     return () => {
       active = false;
+      if (retryTimer !== null) {
+        window.clearTimeout(retryTimer);
+      }
       window.removeEventListener('online', handleOnlineFlush);
       window.removeEventListener('focus', handleVisibilityOrFocus);
       document.removeEventListener('visibilitychange', handleVisibilityOrFocus);
