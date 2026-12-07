@@ -1,0 +1,586 @@
+import { LiveQuizConfig, LiveQuizShow } from '../types';
+
+export const INITIAL_LIVE_QUIZ_CONFIG: LiveQuizConfig = {
+  accessPin: '2082',
+  customKbcAudioUrl: '',
+  defaultVolume: 0.72,
+  customSoundboard: [],
+};
+
+export const INITIAL_LIVE_QUIZZES: LiveQuizShow[] = [
+  {
+    id: 'lq-championship-demo',
+    name: 'DQR Inter-House Grand Championship',
+    subtitle: 'Annual Inter-House Championship',
+    typographyPreset: 'royal-serif',
+    launchPin: '1111',
+    usedCount: 0,
+    createdAt: 1730000000000,
+    updatedAt: 1730000000000,
+    rounds: [
+      {
+        id: 'round-science-gen',
+        name: 'Science',
+        type: 'general',
+        iconPreset: 'atom',
+        cutscene: 'science',
+        theme: 'science',
+        ownMarks: 10,
+        passMarks: 5,
+        wrongDeduction: 0,
+        firstTeamSec: 30,
+        pass1Sec: 20,
+        pass2Sec: 15,
+        passOtherSec: 10,
+        rapidFireSec: 60,
+        rapidSets: [],
+        questions: [
+          {
+            id: 'sq-1',
+            question:
+              'Which physical constant defines the exact relationship between photon energy and frequency?',
+            answer: "Planck's Constant (h)",
+          },
+          {
+            id: 'sq-2',
+            question:
+              'What is the only metal that remains liquid at standard room temperature and pressure?',
+            answer: 'Mercury (Hg)',
+          },
+          {
+            id: 'sq-3',
+            question:
+              'Which organelle is responsible for synthesizing ATP via oxidative phosphorylation?',
+            answer: 'Mitochondria',
+          },
+          {
+            id: 'sq-4',
+            question:
+              'What phenomenon explains why the sky shifts to red and orange hues during sunset?',
+            answer: 'Rayleigh Scattering',
+          },
+          {
+            id: 'sq-5',
+            question:
+              'Which noble gas has the lowest boiling point of any known chemical element?',
+            answer: 'Helium',
+          },
+          {
+            id: 'sq-6',
+            question:
+              'What law states that the entropy of an isolated system never decreases over time?',
+            answer: 'Second Law of Thermodynamics',
+          },
+        ],
+      },
+      {
+        id: 'round-history-gen',
+        name: 'History & Civilization',
+        type: 'general',
+        iconPreset: 'sword',
+        cutscene: 'history',
+        theme: 'history',
+        ownMarks: 10,
+        passMarks: 5,
+        wrongDeduction: 0,
+        firstTeamSec: 30,
+        pass1Sec: 20,
+        pass2Sec: 15,
+        passOtherSec: 10,
+        rapidFireSec: 60,
+        rapidSets: [],
+        questions: [
+          {
+            id: 'hq-1',
+            question:
+              'At which 331 BCE battle did Alexander the Great decisively defeat Darius III of Persia?',
+            answer: 'Battle of Gaugamela',
+          },
+          {
+            id: 'hq-2',
+            question:
+              'Who unified the disparate principalities of Nepal in the 18th century to establish the modern kingdom?',
+            answer: 'Prithvi Narayan Shah',
+          },
+          {
+            id: 'hq-3',
+            question:
+              'Which ancient stone artifact inscribed in three scripts unlocked the decipherment of Egyptian hieroglyphs?',
+            answer: 'The Rosetta Stone',
+          },
+          {
+            id: 'hq-4',
+            question:
+              'Which English charter of 1215 established the principle that even the monarch is subject to the law?',
+            answer: 'Magna Carta',
+          },
+        ],
+      },
+      {
+        id: 'round-current-affairs-gen',
+        name: 'Current Affairs',
+        type: 'general',
+        iconPreset: 'bolt-heart',
+        cutscene: 'current-affairs',
+        theme: 'current-affairs',
+        ownMarks: 10,
+        passMarks: 5,
+        wrongDeduction: 0,
+        firstTeamSec: 30,
+        pass1Sec: 20,
+        pass2Sec: 15,
+        passOtherSec: 10,
+        rapidFireSec: 60,
+        rapidSets: [],
+        questions: [
+          {
+            id: 'ca-1',
+            question:
+              'Which international summit series brings together 19 countries plus the European Union and African Union to coordinate global economic policy?',
+            answer: 'G20 Summit',
+          },
+          {
+            id: 'ca-2',
+            question:
+              'Which specialized United Nations agency is headquartered in Geneva and coordinates global public health emergencies?',
+            answer: 'World Health Organization (WHO)',
+          },
+          {
+            id: 'ca-3',
+            question:
+              'What landmark 2015 climate treaty committed signatory nations to limit global warming well below 2°C above pre-industrial levels?',
+            answer: 'The Paris Agreement',
+          },
+        ],
+      },
+      {
+        id: 'round-academic-gen',
+        name: 'Academic',
+        type: 'general',
+        iconPreset: 'classroom',
+        cutscene: 'academic',
+        theme: 'academic',
+        ownMarks: 10,
+        passMarks: 5,
+        wrongDeduction: 0,
+        firstTeamSec: 30,
+        pass1Sec: 20,
+        pass2Sec: 15,
+        passOtherSec: 10,
+        rapidFireSec: 60,
+        rapidSets: [],
+        questions: [
+          {
+            id: 'ac-1',
+            question:
+              'In calculus, what theorem connects the concept of differentiating a function with integrating a function?',
+            answer: 'Fundamental Theorem of Calculus',
+          },
+          {
+            id: 'ac-2',
+            question:
+              'Which ancient Greek academy founded by Plato around 387 BCE inspired the modern English word "academic"?',
+            answer: "Plato's Academy (Akademia)",
+          },
+          {
+            id: 'ac-3',
+            question:
+              'In grammar, what figure of speech directly compares two unrelated things without using "like" or "as"?',
+            answer: 'Metaphor',
+          },
+        ],
+      },
+      {
+        id: 'round-av-1',
+        name: 'Audio Visual',
+        type: 'audio-visual',
+        iconPreset: 'tv',
+        cutscene: 'audio-visual',
+        theme: 'audio-visual',
+        ownMarks: 15,
+        passMarks: 10,
+        wrongDeduction: 0,
+        firstTeamSec: 30,
+        pass1Sec: 20,
+        pass2Sec: 15,
+        passOtherSec: 10,
+        rapidFireSec: 60,
+        rapidSets: [],
+        questions: [
+          {
+            id: 'av-1',
+            question:
+              'Identify this orbital deep-space observatory launched in December 2021 to image the earliest galaxies in infrared.',
+            answer: 'James Webb Space Telescope (JWST)',
+            imageUrl:
+              'https://upload.wikimedia.org/wikipedia/commons/thumb/4/45/James_Webb_Space_Telescope_2009_top.jpg/960px-James_Webb_Space_Telescope_2009_top.jpg',
+          },
+          {
+            id: 'av-2',
+            question:
+              'Name the Kathmandu valley monument famed for its gilded copper roofs and ancient five-tiered Pagoda architecture.',
+            answer: 'Nyatapola Temple, Bhaktapur',
+            imageUrl:
+              'https://upload.wikimedia.org/wikipedia/commons/thumb/3/3e/Nyatapola_Temple_Bhaktapur.jpg/960px-Nyatapola_Temple_Bhaktapur.jpg',
+          },
+          {
+            id: 'av-3',
+            question:
+              'Which historic supersonic passenger airliner cruised at Mach 2.04 between London, Paris, and New York?',
+            answer: 'Concorde',
+          },
+        ],
+      },
+      {
+        id: 'round-dod-1',
+        name: 'Do or Die',
+        type: 'do-or-die',
+        iconPreset: 'crosshair',
+        cutscene: 'do-or-die',
+        theme: 'do-or-die',
+        ownMarks: 20,
+        passMarks: 0,
+        wrongDeduction: 10,
+        firstTeamSec: 30,
+        pass1Sec: 20,
+        pass2Sec: 15,
+        passOtherSec: 10,
+        rapidFireSec: 60,
+        rapidSets: [],
+        questions: [
+          {
+            id: 'dod-1',
+            question:
+              'Which Nepali literary giant authored the immortal romantic tragedy "Muna Madan"?',
+            answer: 'Laxmi Prasad Devkota',
+            options: [
+              'Bhanubhakta Acharya',
+              'Laxmi Prasad Devkota',
+              'Lekhnath Paudyal',
+              'Balkrishna Sama',
+            ],
+            correctOptionIndex: 1,
+            rightMarks: 20,
+            wrongDeduction: 10,
+          },
+          {
+            id: 'dod-2',
+            question:
+              'In Euclidean geometry, what is the sum of the exterior angles of any convex polygon?',
+            answer: '360 degrees',
+            options: ['180 degrees', '270 degrees', '360 degrees', '540 degrees'],
+            correctOptionIndex: 2,
+            rightMarks: 15,
+            wrongDeduction: 10,
+          },
+          {
+            id: 'dod-3',
+            question:
+              'Which planet in our Solar System rotates in the opposite direction to most planets, with the Sun rising in the west?',
+            answer: 'Venus',
+            options: ['Mars', 'Venus', 'Uranus', 'Neptune'],
+            correctOptionIndex: 1,
+            rightMarks: 25,
+            wrongDeduction: 15,
+          },
+        ],
+      },
+      {
+        id: 'round-buzzer-1',
+        name: 'Normal Buzzer',
+        type: 'buzzer',
+        iconPreset: 'buzzer',
+        cutscene: 'buzzer',
+        theme: 'buzzer',
+        ownMarks: 10,
+        passMarks: 0,
+        wrongDeduction: 5,
+        firstTeamSec: 30,
+        pass1Sec: 20,
+        pass2Sec: 15,
+        passOtherSec: 10,
+        rapidFireSec: 60,
+        rapidSets: [],
+        questions: [
+          {
+            id: 'bz-1',
+            question:
+              'Which mountain stands as the third highest peak on Earth, straddling the border of Nepal and Sikkim?',
+            answer: 'Kangchenjunga (8,586 m)',
+          },
+          {
+            id: 'bz-2',
+            question:
+              'What programming language was originally created by Guido van Rossum in 1991 and named after a comedy troupe?',
+            answer: 'Python',
+          },
+          {
+            id: 'bz-3',
+            question:
+              'Which strait separates Europe from Africa at its narrowest 14 km point?',
+            answer: 'Strait of Gibraltar',
+          },
+          {
+            id: 'bz-4',
+            question:
+              'Who was the first woman in history to win two Nobel Prizes in two different scientific fields?',
+            answer: 'Marie Curie',
+          },
+        ],
+      },
+      {
+        id: 'round-hint-1',
+        name: 'Hint Buzzer',
+        type: 'hint-buzzer',
+        iconPreset: 'clue-buzzer',
+        cutscene: 'hint-buzzer',
+        theme: 'hint-buzzer',
+        ownMarks: 20,
+        passMarks: 0,
+        wrongDeduction: 5,
+        firstTeamSec: 15,
+        pass1Sec: 15,
+        pass2Sec: 15,
+        passOtherSec: 15,
+        rapidFireSec: 60,
+        rapidSets: [],
+        questions: [
+          {
+            id: 'hb-1',
+            question: 'Who is this legendary pioneer?',
+            answer: 'Nikola Tesla',
+            hints: [
+              {
+                id: 'hb-1-h1',
+                text: 'Born on 10 July 1856 during a fierce lightning storm in Smiljan (modern-day Croatia).',
+                timerSec: 15,
+                marks: 25,
+              },
+              {
+                id: 'hb-1-h2',
+                text: 'Championed alternating current (AC) induction motors and polyphase electrical distribution.',
+                timerSec: 15,
+                marks: 20,
+              },
+              {
+                id: 'hb-1-h3',
+                text: 'Built the Wardenclyffe Tower and a high-voltage resonant transformer coil bearing his name.',
+                timerSec: 15,
+                marks: 15,
+              },
+              {
+                id: 'hb-1-h4',
+                text: 'His surname is now both the SI unit of magnetic flux density and a famous electric car brand.',
+                timerSec: 15,
+                marks: 10,
+              },
+            ],
+          },
+          {
+            id: 'hb-2',
+            question: 'Who is this historical figure?',
+            answer: 'Leonardo da Vinci',
+            hints: [
+              {
+                id: 'hb-2-h1',
+                text: 'Born in 1452 near the Tuscan town of Vinci and apprenticed in Florence under Verrocchio.',
+                timerSec: 15,
+                marks: 25,
+              },
+              {
+                id: 'hb-2-h2',
+                text: 'Sketched early designs for helicopters, parachutes, and armored vehicles in mirror-written notebooks.',
+                timerSec: 15,
+                marks: 20,
+              },
+              {
+                id: 'hb-2-h3',
+                text: 'Created the famous anatomical proportion study known as the Vitruvian Man.',
+                timerSec: 15,
+                marks: 15,
+              },
+              {
+                id: 'hb-2-h4',
+                text: 'Painted both "The Last Supper" in Milan and the "Mona Lisa" now displayed at the Louvre.',
+                timerSec: 15,
+                marks: 10,
+              },
+            ],
+          },
+        ],
+      },
+      {
+        id: 'round-rf-1',
+        name: 'Rapid Fire',
+        type: 'rapid-fire',
+        iconPreset: 'bullets',
+        cutscene: 'rapid-fire',
+        theme: 'rapid-fire',
+        ownMarks: 5,
+        passMarks: 0,
+        wrongDeduction: 0,
+        firstTeamSec: 30,
+        pass1Sec: 20,
+        pass2Sec: 15,
+        passOtherSec: 10,
+        rapidFireSec: 60,
+        questions: [],
+        rapidSets: [
+          {
+            id: 'rf-set-1',
+            name: 'Set A — Sprint Pack',
+            questions: [
+              { id: 'rf1-1', question: 'Capital of Japan?', answer: 'Tokyo' },
+              { id: 'rf1-2', question: 'Chemical symbol for Gold?', answer: 'Au' },
+              { id: 'rf1-3', question: 'Largest ocean on Earth?', answer: 'Pacific Ocean' },
+              { id: 'rf1-4', question: 'Author of Hamlet?', answer: 'William Shakespeare' },
+              { id: 'rf1-5', question: 'Square root of 144?', answer: '12' },
+              { id: 'rf1-6', question: 'Planet known as the Red Planet?', answer: 'Mars' },
+              { id: 'rf1-7', question: 'Longest river in Africa?', answer: 'Nile River' },
+              { id: 'rf1-8', question: 'Currency of the United Kingdom?', answer: 'Pound Sterling' },
+              { id: 'rf1-9', question: 'Gas plants absorb for photosynthesis?', answer: 'Carbon Dioxide' },
+              { id: 'rf1-10', question: 'National flower of Nepal?', answer: 'Rhododendron (Lali Gurans)' },
+              { id: 'rf1-11', question: 'Speed of light in vacuum (approx km/s)?', answer: '300,000 km/s' },
+              { id: 'rf1-12', question: 'Number of strings on a standard guitar?', answer: '6' },
+            ],
+          },
+          {
+            id: 'rf-set-2',
+            name: 'Set B — Lightning Pack',
+            questions: [
+              { id: 'rf2-1', question: 'Capital of Australia?', answer: 'Canberra' },
+              { id: 'rf2-2', question: 'Hardest natural mineral?', answer: 'Diamond' },
+              { id: 'rf2-3', question: 'Instrument used to measure atmospheric pressure?', answer: 'Barometer' },
+              { id: 'rf2-4', question: 'Smallest prime number?', answer: '2' },
+              { id: 'rf2-5', question: 'Continent with the most countries?', answer: 'Africa' },
+              { id: 'rf2-6', question: 'Organ that pumps blood in humans?', answer: 'Heart' },
+              { id: 'rf2-7', question: 'First element on the Periodic Table?', answer: 'Hydrogen' },
+              { id: 'rf2-8', question: 'Painter of "The Starry Night"?', answer: 'Vincent van Gogh' },
+              { id: 'rf2-9', question: 'Highest waterfall on Earth?', answer: 'Angel Falls' },
+              { id: 'rf2-10', question: 'Year humans first landed on the Moon?', answer: '1969' },
+              { id: 'rf2-11', question: 'Vitamin produced by sunlight on skin?', answer: 'Vitamin D' },
+              { id: 'rf2-12', question: 'Number of sides on a hexagon?', answer: '6' },
+            ],
+          },
+        ],
+      },
+      {
+        id: 'round-gambling-1',
+        name: 'High-Stakes Gamble',
+        type: 'gambling',
+        iconPreset: 'three-aces',
+        cutscene: 'gambling',
+        theme: 'gambling',
+        ownMarks: 20,
+        passMarks: 0,
+        wrongDeduction: 15,
+        firstTeamSec: 30,
+        pass1Sec: 20,
+        pass2Sec: 15,
+        passOtherSec: 10,
+        rapidFireSec: 60,
+        gamblingConfig: {
+          silverRight: 10,
+          silverWrong: 5,
+          goldRight: 20,
+          goldWrong: 15,
+          diamondRight: 35,
+          diamondWrong: 25,
+        },
+        rapidSets: [],
+        questions: [
+          {
+            id: 'gm-s1',
+            gamblingTier: 'silver',
+            question: 'Which planet in our Solar System is famous for its prominent ring system visible through small telescopes?',
+            answer: 'Saturn',
+          },
+          {
+            id: 'gm-s2',
+            gamblingTier: 'silver',
+            question: 'What is the chemical formula for common table salt?',
+            answer: 'NaCl (Sodium Chloride)',
+          },
+          {
+            id: 'gm-s3',
+            gamblingTier: 'silver',
+            question: 'In a standard deck of 52 playing cards, how many Aces are there?',
+            answer: '4 Aces',
+          },
+          {
+            id: 'gm-s4',
+            gamblingTier: 'silver',
+            question: 'Which continent is home to the Amazon Rainforest?',
+            answer: 'South America',
+          },
+          {
+            id: 'gm-s5',
+            gamblingTier: 'silver',
+            question: 'How many players are on the field per side in a standard football (soccer) match?',
+            answer: '11 players',
+          },
+          {
+            id: 'gm-g1',
+            gamblingTier: 'gold',
+            question: 'Which scientist formulated the three laws of planetary motion in the early 17th century?',
+            answer: 'Johannes Kepler',
+          },
+          {
+            id: 'gm-g2',
+            gamblingTier: 'gold',
+            question: 'What is the capital city of Switzerland, functioning as the de facto seat of its federal government?',
+            answer: 'Bern',
+          },
+          {
+            id: 'gm-g3',
+            gamblingTier: 'gold',
+            question: 'Which Asian river flows through China, Laos, Thailand, Cambodia, and Vietnam before emptying into the South China Sea?',
+            answer: 'Mekong River',
+          },
+          {
+            id: 'gm-g4',
+            gamblingTier: 'gold',
+            question: 'In UNO, how many cards must the next player draw when a Wild Draw Four (+4) card is played without challenge?',
+            answer: '4 cards',
+          },
+          {
+            id: 'gm-g5',
+            gamblingTier: 'gold',
+            question: 'Which element sits directly between Carbon and Oxygen on the Periodic Table?',
+            answer: 'Nitrogen (N)',
+          },
+          {
+            id: 'gm-d1',
+            gamblingTier: 'diamond',
+            question: 'What is the name of the hypothetical boundary around a black hole beyond which no light or information can escape?',
+            answer: 'Event Horizon',
+          },
+          {
+            id: 'gm-d2',
+            gamblingTier: 'diamond',
+            question: 'Which 1931 theorem by Kurt Gödel proved that any consistent axiomatic system capable of arithmetic contains true statements that cannot be proven within it?',
+            answer: "Gödel's Incompleteness Theorem",
+          },
+          {
+            id: 'gm-d3',
+            gamblingTier: 'diamond',
+            question: 'In European single-zero roulette, what is the sum of all numbers from 1 to 36 around the wheel?',
+            answer: '666',
+          },
+          {
+            id: 'gm-d4',
+            gamblingTier: 'diamond',
+            question: 'Which Nepali historian and poet authored "Itihas Prakash" and earned the title Itihas Shiromani?',
+            answer: 'Baburam Acharya',
+          },
+          {
+            id: 'gm-d5',
+            gamblingTier: 'diamond',
+            question: 'What quantum mechanical principle states that no two identical fermions can simultaneously occupy the same quantum state?',
+            answer: 'Pauli Exclusion Principle',
+          },
+        ],
+      },
+    ],
+  },
+];
