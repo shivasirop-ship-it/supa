@@ -31,7 +31,8 @@ export const SUPABASE_URL = rawSupabaseUrl
   .replace(/\/+$/, '');
 
 const SUPABASE_ANON_KEY =
-  (import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined)?.trim() || '';
+  (import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined)?.trim() ||
+  'sb_publishable_ezxXFoFZJCEzh0ELJaaZnA_4Vy850UH';
 
 export const isSupabaseConfigured = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
 
